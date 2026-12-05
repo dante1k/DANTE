@@ -16,6 +16,8 @@ internal suspend fun readAloud(
     settings: VoiceSettings,
     model: (VoiceChoice, TtsCapabilities) -> TtsModel?,
     play: suspend (TtsModel, List<TtsRequest>, Boolean) -> Unit,
+    /** Dante (modo susurro): multiplica la velocidad elegida. */
+    speedScale: Float = 1f,
 ) {
     val state = settings.state.value
     if (!state.enabled) return
@@ -24,7 +26,7 @@ internal suspend fun readAloud(
     if (limited.isBlank()) return
     val caps = settings.capabilities() ?: return
     val tts = model(choice, caps) ?: return
-    val requests = speechRequests(limited, choice.voice, choice.speed, choice.streaming, tts)
+    val requests = speechRequests(limited, choice.voice, choice.speed * speedScale, choice.streaming, tts)
     play(tts, requests, choice.streaming)
 }
 
@@ -38,6 +40,8 @@ internal suspend fun readAloudMigrated(
     context: Context,
     tts: TtsSelectionController,
     play: suspend (TtsModel, List<TtsRequest>, Boolean) -> Unit,
+    /** Dante (modo susurro): multiplica la velocidad elegida. */
+    speedScale: Float = 1f,
 ) {
     val state = settings.state.value
     if (!state.enabled) return
@@ -47,7 +51,7 @@ internal suspend fun readAloudMigrated(
     val limited = clipAtGraphemeBoundary(text, state.maxCharsPerSpeak)
     if (limited.isBlank()) return
     val model = tts.createSpeaker(context, ref, caps)
-    val requests = speechRequests(limited, state.voice, state.speed, state.streaming, model)
+    val requests = speechRequests(limited, state.voice, state.speed * speedScale, state.streaming, model)
     play(model, requests, state.streaming)
 }
 

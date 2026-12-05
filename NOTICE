@@ -1,2 +1,9 @@
 Mika
 Copyright 2026 wangzan101
+
+Dante
+Dante is a modified fork of Mika (https://github.com/wangzan101/Mika), licensed under the
+Apache License, Version 2.0. Modifications Copyright 2026 dante1k: rebranding (name, icon,
+application id), Dante settings (assistant name, phone health alerts, whisper/silent modes,
+wake-up alarm), default Spanish persona and the HUD theme. The original Mika copyright and
+license notices above are retained.

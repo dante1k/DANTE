@@ -149,6 +149,8 @@ fun SettingsScreen(
     mcpServers: com.wangzan101.mika.settings.McpServerStore? = null,
     /** 人格设置;为空时不显示入口。 */
     onOpenPersonas: (() -> Unit)? = null,
+    /** Dante: Ajustes › Dante. */
+    onOpenDante: (() -> Unit)? = null,
     openPhoneOps: Boolean = false,
     onPhoneOpsOpened: () -> Unit = {},
     /** 别处的「去暂停页」(如助手已暂停的提示)直接打开「暂停 Mika」页。 */
@@ -366,6 +368,7 @@ fun SettingsScreen(
             mikaPaused = mikaPaused,
             onOpenRecommendations = { page = SettingsPage.Recommendations },
             onOpenPersonas = onOpenPersonas,
+            onOpenDante = onOpenDante,
             onOpenAdvanced = { page = SettingsPage.Advanced },
             onOpenBrowser = onOpenBrowser,
             onOpenFiles = onOpenFiles,
@@ -619,6 +622,8 @@ internal fun SettingsContent(
     mikaPaused: Boolean = false,
     onOpenRecommendations: () -> Unit = {},
     onOpenPersonas: (() -> Unit)? = null,
+    /** Dante: Ajustes › Dante. */
+    onOpenDante: (() -> Unit)? = null,
     onOpenAdvanced: () -> Unit = {},
     onOpenBrowser: () -> Unit = {},
     onOpenFiles: () -> Unit = {},
@@ -708,6 +713,19 @@ internal fun SettingsContent(
             com.wangzan101.mika.miniapp.ui.MiniAppRepoRow()
             if (personalStart) {
                 ListRow(MikaIcons.Message, stringResource(R.string.drawer_personal), onClick = onOpenPersonal) { RowChevron() }
+            }
+        }
+
+        // Dante: nombre, alertas del teléfono, modo susurro/silencio y despertador
+        onOpenDante?.let { open ->
+            val ctx = LocalContext.current
+            GroupLabel("Dante")
+            GroupCard {
+                val title = if (ctx.resources.configuration.locales[0].language == "es") "Asistente, alertas y despertador" else "Assistant, alerts and wake-up"
+                ListRow(MikaIcons.Spark, title, first = true, onClick = open) {
+                    RowValue(com.wangzan101.mika.dante.DanteSettings.get(ctx).assistantName)
+                    RowChevron()
+                }
             }
         }
 

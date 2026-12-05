@@ -132,7 +132,7 @@ class VoiceCallService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle(getString(R.string.app_name))
+            .setContentTitle(com.wangzan101.mika.dante.DanteSettings.get(this).assistantName)
             .setContentText(getString(R.string.voicecall_notification_ongoing))
             .setContentIntent(open)
             .setCategory(Notification.CATEGORY_CALL)

@@ -87,7 +87,7 @@ internal fun AssistantPanel(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.app_name), style = MikaType.BodyStrong, color = colors.ink)
+                Text(com.wangzan101.mika.dante.DanteSettings.get(androidx.compose.ui.platform.LocalContext.current).assistantName, style = MikaType.BodyStrong, color = colors.ink)
                 Spacer(Modifier.weight(1f))
                 Icon(
                     MikaIcons.Close, stringResource(R.string.cancel), tint = colors.ink3,

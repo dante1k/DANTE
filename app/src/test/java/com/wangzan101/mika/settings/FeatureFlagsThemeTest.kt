@@ -13,9 +13,9 @@ import org.junit.Test
 class FeatureFlagsThemeTest {
     @Test fun defaultsToSystemAndUnknownFallsBack() {
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-        assertEquals(ThemeMode.System, FeatureFlags(prefs).themeMode())
+        assertEquals(ThemeMode.Dark, FeatureFlags(prefs).themeMode())
         prefs.edit().putString("theme_mode", "Sepia").commit()
-        assertEquals(ThemeMode.System, FeatureFlags(prefs).themeMode())
+        assertEquals(ThemeMode.Dark, FeatureFlags(prefs).themeMode())
     }
 
     @Test fun changesEmitCurrentThenEachChange() = runTest {
@@ -23,11 +23,11 @@ class FeatureFlagsThemeTest {
         val seen = mutableListOf<ThemeMode>()
         val job = launch { flags.themeModeChanges().take(3).toList(seen) }
         runCurrent()
-        flags.setThemeMode(ThemeMode.Dark)
-        runCurrent()
         SelfConfigImpl(flags).set("appearance", "light")
+        runCurrent()
+        flags.setThemeMode(ThemeMode.System)
         job.join()
-        assertEquals(listOf(ThemeMode.System, ThemeMode.Dark, ThemeMode.Light), seen)
+        assertEquals(listOf(ThemeMode.Dark, ThemeMode.Light, ThemeMode.System), seen)
     }
 
     @Test fun accentDefaultsToBlueAndUnknownFallsBack() {

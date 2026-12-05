@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono original de Dante: fondo azul profundo, anillo cian estilo HUD y una "D" central.
+     Diseño propio (sin recursos de terceros). Lienzo de 108dp para icono adaptativo; lo esencial
+     queda dentro de la zona segura central de 66dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FF02070D" android:pathData="M0,0H108V108H0Z" />
+    <!-- halo -->
+    <path android:fillColor="#2622D3EE" android:pathData="M54,20A34,34 0,1 1,53.99,20Z" />
+    <!-- anillo exterior -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF22D3EE"
+        android:strokeWidth="2.4"
+        android:pathData="M54,24A30,30 0,1 1,53.99,24Z" />
+    <!-- arcos segmentados -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFBFF6FF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,29A25,25 0,0 1,75.65,41.5M75.65,66.5A25,25 0,0 1,32.35,66.5M32.35,41.5A25,25 0,0 1,41.5,32.35" />
+    <!-- D -->
+    <path
+        android:fillColor="#FFE6FBFF"
+        android:fillType="evenOdd"
+        android:pathData="M44,40H54A14,14 0,0 1,54,68H44ZM48.5,44.5H54A9.5,9.5 0,0 1,54,63.5H48.5Z" />
+</vector>
