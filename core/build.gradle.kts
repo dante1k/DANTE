@@ -118,6 +118,9 @@ val repoTest by tasks.registering(Test::class) {
     // testFixtures 会把 core 的 jar 放到测试类路径前面;让目录排在前面,按目录读资源的测试才找得到文件
     classpath = sourceSets.main.get().output + sourceSets.test.get().runtimeClasspath
     include(repoTestClasses)
+    // Dante: el README de la raíz ya no es el README generado de Mika (ese está en docs/upstream/), así que no se
+    // comprueban las secciones generadas ni sus traducciones.
+    exclude("**/core/DocsConsistencyTest*", "**/docs/ReadmeSectionsTest*", "**/docs/ReadmeTranslationsTest*")
     // TaskSetTest 读仓库根目录的评测任务集
     inputs.dir(rootProject.file("eval")).withPropertyName("evalTasks")
     // DocsConsistencyTest、ReadmeTranslationsTest 读仓库的文档(根目录 README.md,docs/readme/ 下各语言的译文在 docs 里),并对照 app 的源码;文档或 app 源码变了要重跑

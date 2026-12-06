@@ -68,6 +68,6 @@ object ProviderVoiceOffers {
     private const val OPENAI_STT = "gpt-4o-transcribe"
     private const val OPENAI_TTS = "gpt-4o-mini-tts"
     private const val OPENAI_REALTIME = "gpt-realtime"
-    private const val GEMINI_STT = "gemini-2.5-flash"
+    private const val GEMINI_STT = "gemini-3.5-flash-lite"
     private const val GEMINI_TTS = "gemini-2.5-flash-preview-tts"
 }

@@ -49,6 +49,8 @@ class VoicePlayer(private val context: Context) {
     private var file: File? = null
     private var focus: AudioFocusRequest? = null
     private val tickets = PlaybackTickets()
+    /** Dante (modo susurro): escala de volumen de la voz, 0..1. */
+    @Volatile var volumeScale: Float = 1f
     private val audioManager by lazy { context.getSystemService(AudioManager::class.java) }
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -213,14 +215,15 @@ class VoicePlayer(private val context: Context) {
                     when (change) {
                         AudioManager.AUDIOFOCUS_LOSS -> stop()
                         AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> track.pause()
-                        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> track.setVolume(0.2f)
+                        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> track.setVolume(0.2f * volumeScale)
                         AudioManager.AUDIOFOCUS_GAIN -> {
-                            track.setVolume(1f)
+                            track.setVolume(volumeScale)
                             track.resume()
                         }
                     }
                 }
             }) { "audio focus is not available" }
+            track.setVolume(volumeScale)
             track.resume()
         }
         check(audio.sampleRate == chunk.sampleRate && audio.channels == chunk.channels) { "PCM format changed during playback" }
@@ -264,6 +267,7 @@ class VoicePlayer(private val context: Context) {
                         if (requestFocus(ticket, prepared)) {
                             _state.value = VoicePlayback.Playing
                             onStarted()
+                            prepared.setVolume(volumeScale, volumeScale)
                             prepared.start()
                         } else {
                             finishSegment(VoicePlayback.Error("audio focus is not available"))
@@ -306,9 +310,9 @@ class VoicePlayer(private val context: Context) {
                 if (!tickets.owns(ticket) || player !== mp) return@setOnAudioFocusChangeListener
                 when (change) {
                     AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (mp.isPlaying) mp.pause()
-                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> mp.setVolume(0.2f, 0.2f)
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> mp.setVolume(0.2f * volumeScale, 0.2f * volumeScale)
                     AudioManager.AUDIOFOCUS_GAIN -> {
-                        mp.setVolume(1f, 1f)
+                        mp.setVolume(volumeScale, volumeScale)
                         if (!mp.isPlaying) runCatching { mp.start() }
                     }
                 }

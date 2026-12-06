@@ -526,6 +526,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         voicePlayer.play(bytes, mime)
     }
 
+    /** Dante (modo susurro): escala de velocidad para la próxima lectura en voz alta. */
+    @Volatile private var danteSpeedScale = 1f
+    @Volatile private var danteVolume = 1f
+
     /** 合成一句话并在本机播放;关闭或未配置时跳过,失败交给聊天页显示。 */
     internal suspend fun speak(
         text: String,
@@ -538,6 +542,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     this,
                     voiceModels.tts,
                     play = { model, requests, streaming -> voicePlayer.playRequests(model, requests, streaming) },
+                    speedScale = danteSpeedScale,
                 )
             } else {
                 com.wangzan101.mika.media.readAloud(
@@ -545,10 +550,25 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     voiceSettings,
                     model = { choice, caps -> ProviderStore.get(this).ttsModel(choice, caps) },
                     play = { model, requests, streaming -> voicePlayer.playRequests(model, requests, streaming) },
+                    speedScale = danteSpeedScale,
                 )
             }
         },
-    ) = synthesize(text)
+    ) {
+        // Dante: en silencio/vibración responde por notificación; en modo susurro, más bajo, más lento y más corto.
+        when (val plan = com.wangzan101.mika.dante.DanteVoiceMode.plan(this, text)) {
+            is com.wangzan101.mika.dante.DanteVoiceMode.Plan.AsText -> com.wangzan101.mika.dante.DanteVoiceMode.notifyText(this, plan.text)
+            is com.wangzan101.mika.dante.DanteVoiceMode.Plan.Voice -> {
+                // Solo tocar el reproductor si el volumen cambia (en pruebas JVM no hay audio)
+                if (plan.volume != danteVolume) {
+                    voicePlayer.volumeScale = plan.volume
+                    danteVolume = plan.volume
+                }
+                danteSpeedScale = plan.speedScale
+                synthesize(plan.text)
+            }
+        }
+    }
 
     /**
      * 在系统播放器里打开工作区的一段视频:经关口复制到缓存中转区再交出去,工作区本身不开放。
@@ -781,6 +801,9 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
         // 界面以外的文字(通知、服务、悬浮胶囊)按 App 语言取
         AppLanguage.applyDefaultLocale(this)
+        // Dante: alertas periódicas del teléfono y despertador diario
+        runCatching { com.wangzan101.mika.dante.DanteHealth.schedule(this) }.onFailure { Log.w("Dante", "health schedule failed", it) }
+        runCatching { com.wangzan101.mika.dante.DanteWakeUp.reschedule(this) }.onFailure { Log.w("Dante", "wake schedule failed", it) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
         teach = TeachRuntime(this, taskState)
         teach.recover()

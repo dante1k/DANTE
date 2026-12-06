@@ -185,21 +185,33 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     // 人格是设置里选的在用的那一套,对所有对话一样;条件检查是内部只读 JSON 检查,不继承人格。
     // 评测换掉模型来源时也不带(和备援链一样):这台设备上选了什么人格不该改变评测结果。
     // 对话旁文件里以前存的绑定不再读。
-    val persona = if (conditionCheck || !FeatureFlags.get(service).persona() ||
-        env.modelFactory !== TaskEnvironment.defaultModelFactory) null
+    val personaAllowed = !(conditionCheck || !FeatureFlags.get(service).persona() ||
+        env.modelFactory !== TaskEnvironment.defaultModelFactory)
+    val persona = if (!personaAllowed) null
     else (service.application as MikaApp).personas.active()
-    // 称呼是助理的自称(默认 Mika):身份句和人格层的固定头都用它。
-    val assistant = PersonaPrompt.nickname(persona?.nickname)
+    // Dante: el nombre del asistente sale de Ajustes › Dante (por defecto "Dante"); el apodo de una personalidad, si lo hay, manda.
+    val dante = com.wangzan101.mika.dante.DanteSettings.get(service)
+    val assistant = if (!personaAllowed) PersonaPrompt.nickname(null)
+    else PersonaPrompt.nickname(persona?.nickname?.takeIf { it.isNotBlank() } ?: dante.assistantName)
     // 人格拼在身份、准则、通用规则之后;子任务和主任务用同一份。
-    // 选项全默认、正文也为空时没有可拼的层。
-    val personaLayer = persona?.let { PersonaPrompt.layer(it.name, it.prompt, it.style, assistant) }
+    // Dante: sin personalidad elegida se usa la personalidad por defecto de Dante (español, concisa, proactiva).
+    val personaLayer = when {
+        !personaAllowed -> null
+        persona != null -> PersonaPrompt.layer(
+            persona.name,
+            if (dante.whisper) persona.prompt + "\n" + com.wangzan101.mika.dante.DantePersona.WHISPER_LINE else persona.prompt,
+            persona.style, assistant,
+        )
+        else -> PersonaPrompt.layer(com.wangzan101.mika.dante.DantePersona.NAME,
+            com.wangzan101.mika.dante.DantePersona.prompt(assistant, dante.whisper), assistant = assistant)
+    }
     val appLang = AppLanguage.current(service)
     val promptWithPersona = SystemPrompt.withPersona(SystemPrompt.identity(assistant), personaLayer)
     val basePrompt = SystemPrompt.withLanguage(promptWithPersona, appLang.tag)
     // 这一轮用了人格:拼出了人格层,或者只改了称呼;两样都没有就不记
     val personaLabel = if (persona != null && (personaLayer != null || assistant != PersonaPrompt.DEFAULT_NICKNAME)) {
         Redactor.text("${persona.name} · v${persona.revision}")
-    } else null
+    } else if (personaLayer != null) Redactor.text(com.wangzan101.mika.dante.DantePersona.NAME) else null
     val stepLimit = if (conditionCheck) null else FeatureFlags.get(service).taskStepLimit()
     val runSpec = RunSpec(RunId(key), goal, conversationId,
         priorTurns,

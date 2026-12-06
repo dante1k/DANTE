@@ -185,10 +185,17 @@ fun VoiceCallPage(
                 )
                 // 还没人开口:中间放一颗大球,别让页面空着
                 if (items.isEmpty() && state !is VoiceCallState.Failed && state !is VoiceCallState.Ended) {
-                    VoiceCallBall(
-                        shape, level, Modifier.align(Alignment.Center).size(200.dp).testTag("voicecall-ball-${shape.name}"),
-                        near = ballColors.first, far = ballColors.second,
-                    )
+                    // Dante: reactor HUD alrededor de la esfera (escuchar/hablar)
+                    Box(Modifier.align(Alignment.Center).size(280.dp), contentAlignment = Alignment.Center) {
+                        ArcReactor(
+                            level = level, speaking = turn == VoiceCallTurn.Speaking, active = active,
+                            modifier = Modifier.fillMaxSize().testTag("voicecall-reactor"),
+                        )
+                        VoiceCallBall(
+                            shape, level, Modifier.size(150.dp).testTag("voicecall-ball-${shape.name}"),
+                            near = ballColors.first, far = ballColors.second,
+                        )
+                    }
                 }
             }
             if (state is VoiceCallState.Ended) {

@@ -24,8 +24,10 @@ shizuku = "13.1.5"
 otelProto = "1.11.1-alpha"
 protobufPlugin = "0.9.5"
 sqliteJdbc = "3.47.1.0"
+work = "2.10.1"
 
 [libraries]
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 protobuf-lite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
 otel-proto = { module = "io.opentelemetry.proto:opentelemetry-proto", version.ref = "otelProto" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
