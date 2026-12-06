@@ -211,7 +211,7 @@ object VoiceVendors {
     }
 
     private val gemini = keyOnly("gemini", "Google Gemini", VendorModelLists.gemini(GEMINI_BASE)) { s ->
-        listOf(stt(s, "gemini-2.5-flash", "Gemini 2.5 Flash", SttBinding(SttProtocol.GeminiInline, endpoint = GEMINI_BASE))) +
+        listOf(stt(s, "gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", SttBinding(SttProtocol.GeminiInline, endpoint = GEMINI_BASE))) +
             listOf("gemini-3.8-flash-tts" to "Gemini 3.8 Flash TTS", "gemini-3.8-flash-lite-tts" to "Gemini 3.8 Flash Lite TTS").map { (id, name) ->
                 tts(s, id, name, TtsBinding(TtsProtocol.GeminiTts, GEMINI_BASE, voice = "Kore"))
             }
